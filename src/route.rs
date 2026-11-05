@@ -14,13 +14,14 @@ pub fn api_router(state: ApiState) -> Router {
         .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, Duration::from_secs(30)))
         .layer(
             TraceLayer::new_for_http().make_span_with(|request: &Request<Body>| {
+                // use span at ERROR (lowest) level to always show `request` on any filter level
                 tracing::span!(
-                    Level::DEBUG,
+                    Level::ERROR,
                     "request",
                     method = tracing::field::display(request.method()),
                     uri = tracing::field::display(request.uri()),
                     version = tracing::field::debug(request.version()),
-                    request_id = tracing::field::display(ulid::Ulid::new()),
+                    request_id = tracing::field::display(ulid::Ulid::generate()),
                 )
             }),
         )

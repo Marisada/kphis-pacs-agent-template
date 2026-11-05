@@ -11,6 +11,8 @@ use crate::{
     model::{ApiState, PacsImageData, PacsParams, PacsXnData},
 };
 
+// GET /xn/{xn}
+// return 'application/json;charset=utf-8'
 pub async fn get_pacs_xn(
     Path(xn): Path<i32>,
     State(_state): State<ApiState>,
@@ -34,6 +36,8 @@ pub async fn get_pacs_xn(
     }))
 }
 
+// GET /thumbnail?file_path={file_path}&study_uid={study_uid}&series_uid={series_uid}&object_uid={object_uid}
+// return 'image/jpeg'
 pub async fn get_pacs_thumbnail(
     Query(params): Query<PacsParams>,
     State(_state): State<ApiState>,
@@ -50,6 +54,8 @@ pub async fn get_pacs_thumbnail(
     }
 }
 
+// GET /image?file_path={file_path}&study_uid={study_uid}&series_uid={series_uid}&object_uid={object_uid}
+// return 'image/jpeg'
 pub async fn get_pacs_image(
     Query(params): Query<PacsParams>,
     State(_state): State<ApiState>,

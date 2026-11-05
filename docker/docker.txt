@@ -1,0 +1,94 @@
+How to docker (Windows)
+
+======================================================================
+Docker Build in detail
+======================================================================
+1.0. install and run docker desktop
+
+1.1. docker build
+    docker build -t kphis-pacs-agent .
+
+1.2. docker save -> ready to transfer
+    docker save kphis-pacs-agent > docker/kphis-pacs-agent.tar
+
+1.4. create /logs at ./docker/volume
+1.5. create tar ball (at parent of ./docker)
+    tar -czf kphis-pacs-agent.tar.gz docker
+1.6. send kphis-pacs-agent.tar.gz via psftp
+
+======================================================================
+Deploy phase by root
+======================================================================
+2.0 setup docker
+2.0 remove # and change SYS_UID_MAX and SYS_GID_MAX in /etc/login.defs to > 10001
+    nano /etc/login.defs
+2.1 add user and group
+    sudo groupadd -g 10001 -r dockergrp
+    sudo useradd -m -r -g dockergrp -u 10001 dockeruser
+    sudo passwd dockeruser
+    sudo usermod -aG sudo dockeruser
+    sudo usermod -aG dockergrp dockeruser
+    sudo usermod -aG docker dockeruser
+    sudo reboot
+
+3. extract kphis-pacs-agent.tar.gz
+    cd /home/dockeruser
+    tar -xzf kphis-pacs-agent.tar.gz -C .
+
+4. update assets
+    sudo chown -R dockeruser:dockergrp docker
+    sudo rm -R /home/dockeruser/kphis-pacs-agent
+    sudo mv docker /home/dockeruser/kphis-pacs-agent
+
+5. change file and folder privilege
+    su dockeruser
+    cd /home/dockeruser/kphis-pacs-agent
+    ( optional remove \r in Widnows file with
+        sudo sed -e "s/\r//g" docker-run.sh > run.sh
+    )
+    sudo chmod +x *.sh
+
+6. docker load
+    sudo docker load -i docker/kphis-pacs-agent.tar
+
+7. test
+    docker run -t -i --name kphis-pacs-agent -p 8888:8888 -v /home/dockeruser/kphis-pacs-agent/volume:/volume --init kphis-pacs-agent
+
+8. detach run
+    docker run -d --name kphis-pacs-agent -p 8888:8888 --restart=always -v /home/dockeruser/kphis-pacs-agent/volume:/volume --init kphis-pacs-agent
+
+======================================================================
+Update phase
+======================================================================
+A. Update All
+    1. run docker-builder
+    2. psftp /docker/kphis-pacs-agent.tar.gz to server
+    3. ssh (at /home/dockeruser)
+      - change files
+            tar -xzf kphis-pacs-agent.tar.gz -C .
+            chown -R dockeruser:dockergrp docker
+            rm -f kphis-pacs-agent/kphis-pacs-agent.tar
+            mv docker/kphis-pacs-agent.tar kphis-pacs-agent/
+      - stop/remove/load/run docker
+            docker stop kphis-pacs-agent
+            docker rm kphis-pacs-agent
+            docker image rm kphis-pacs-agent
+            cd /home/dockeruser/kphis-pacs-agent
+            docker load -i kphis-pacs-agent.tar
+            ./run.sh
+      - check logs
+            docker logs kphis-pacs-agent
+
+B. Update Only Docker image
+    1. cmd
+        docker build -t kphis-pacs-agent .
+        docker save kphis-pacs-agent > docker/kphis-pacs-agent.tar
+    2. psftp kphis-pacs-agent.tar to server
+    3. ssh as dockeruser
+        mv /root/kphis-pacs-agent.tar /home/dockeruser/kphis-pacs-agent/
+        docker stop kphis-pacs-agent
+        docker rm kphis-pacs-agent
+        docker image rm kphis-pacs-agent
+        cd /home/dockeruser/kphis-pacs-agent
+        docker load -i kphis-pacs-agent.tar
+        ./run.sh

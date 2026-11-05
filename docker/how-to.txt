@@ -1,0 +1,9 @@
+ทำตาม docker.txt ในหัวข้อ Deploy phase by root โดยหลังจากสร้าง dockeruser และ chown ทุกไฟล์ แล้วให้
+1. สร้าง folder ชื่อ  kphis ไว้ที่ /home/dockeruser/ เป็น /home/dockeruser/kphis-pacs-agent
+2. copy ทั้งหมด (ไฟล์ run.sh, kphis-pacs-agent.tar, ..) ไปไว้ใน folder ./kphis-pacs-agent
+3. copy patch.sh มาไว้ที่ /home/dockeruser/ เพื่อเอาไว้ update ต่อไปในอนาคต (อย่าลืม chmod +x *.sh ไว้ด้วย) 
+4. docker load
+  cd /home/dockeruser/kphis-pacs-agent
+  sudo docker load -i kphis-pacs-agent.tar
+5. ทดสอบด้วย test.sh หรือ production ด้วย run.sh
+6. การ update ให้นำไฟล์ kphis-pacs-agent.tar.gz ใหม่มาไว้ที่ home/dockeruser/ แล้วเรียกไฟล์ patch.sh เป็นเรียบร้อย

@@ -25,12 +25,13 @@ pub async fn get_pacs_xn(
         birth: None,
         ext_id: xn.to_string(),
         gender: String::from("M"),
+        study_uid: Some(String::from("123")),
         images: vec![PacsImageData {
             study_uid: String::from("123"),
             series_uid: String::from("456"),
             object_uid: String::from("789"),
             series_datetime: None,
-            series_num: Some(1001),
+            label: Some(String::from("1001")),
             file_path: String::from("path/to/file.jpeg"),
         }],
     }))

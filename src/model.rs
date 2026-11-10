@@ -25,10 +25,11 @@ pub struct PacsXnData {
     pub mname: String,
     pub sname: String,
     pub birth: Option<PrimitiveDateTime>,
-    // XN
+    /// xn
     pub ext_id: String,
-    // M, F
+    /// M or F
     pub gender: String,
+    pub study_uid: Option<String>,
     pub images: Vec<PacsImageData>,
 }
 
@@ -38,6 +39,6 @@ pub struct PacsImageData {
     pub series_uid: String,
     pub object_uid: String,
     pub series_datetime: Option<PrimitiveDateTime>,
-    pub series_num: Option<u64>,
+    pub label: Option<String>,
     pub file_path: String,
 }

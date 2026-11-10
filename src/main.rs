@@ -30,7 +30,7 @@ async fn main() {
     let config = get_config();
 
     // create log folder
-    create_log_folder("rolling").expect("Cannot create ./volume/logs/rolling");
+    create_log_folder("pacs-rolling").expect("Cannot create ./volume/logs/pacs-rolling");
 
     // set Tracing Subscriber
     let log_file = config.get_string("log-file").expect("'log-file' not found in config file");
@@ -39,7 +39,7 @@ async fn main() {
     let file_appender = RollingFileAppender::builder()
         .rotation(Rotation::HOURLY)
         .max_log_files(keep_log_day * 24)
-        .build("./volume/logs/rolling")
+        .build("./volume/logs/pacs-rolling")
         .expect("Error create LogAppender");
     let (file_non_blocking, _guard) = tracing_appender::non_blocking(file_appender);
     let timer = OffsetTime::new(UtcOffset::from_hms(7, 0, 0).unwrap_or(UtcOffset::UTC), Rfc3339);

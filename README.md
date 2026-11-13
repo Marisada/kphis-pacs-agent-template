@@ -48,16 +48,10 @@ Read /docker/docker.txt for more information
 docker network create --subnet=172.18.0.0/24 paperless-net
 ```
 - kphis-rs: `172.18.0.2`
-    ```sh
-    docker run -d --name kphis -p 80:80 --restart=always \
-        --network=paperless-net --ip 172.18.0.2 \
-        -v kphis/volume:/volume \
-        --init kphis public
-    ```
 - pacs-agent: `172.18.0.4`
     ```sh
     docker run -d --name kphis-pacs-agent -p 8888:8888 --restart=always \
         --network=paperless-net --ip 172.18.0.4 \
         -v kphis/volume:/volume \
-        --init kphis-pacs-agent public
+        --init kphis-pacs-agent
     ```

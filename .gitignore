@@ -2,7 +2,7 @@
 debug/
 target/
 volume/config/debug.toml
-volume/logs
+volume/logs/
 Cargo.lock
 **/*.rs.bk
 *.pdb

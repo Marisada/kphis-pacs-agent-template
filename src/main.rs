@@ -16,6 +16,7 @@ mod model;
 mod route;
 
 use axum::Router;
+use clap::Parser;
 use config::Config;
 use std::net::SocketAddr;
 use time::{UtcOffset, format_description::well_known::Rfc3339};
@@ -25,12 +26,28 @@ use tracing_subscriber::{
     EnvFilter, Layer, fmt::time::OffsetTime, layer::SubscriberExt,
 };
 
+// Command line management
+#[derive(Clone, Debug, Parser)]
+#[clap(author, version, about, long_about = None,
+    rename_all = "kebab-case",
+    rename_all_env = "screaming-snake")]
+struct Args {
+    /// Set config environment by config file name Ex. /volume/config/debug.toml -> debug
+    #[arg(value_enum, value_parser, default_value = "debug")]
+    mode: String,
+}
+
 #[tokio::main]
 async fn main() {
-    let config = get_config();
+    // parse Clap Arguments
+    let args = Args::parse();
+    let Args { mode } = args;
+
+    // get command line argument, load config
+    let config = get_config(&mode);
 
     // create log folder
-    create_log_folder("pacs-rolling").expect("Cannot create ./volume/logs/pacs-rolling");
+    create_log_folder("rolling").expect("Cannot create ./volume/logs/pacs-rolling");
 
     // set Tracing Subscriber
     let log_file = config.get_string("log-file").expect("'log-file' not found in config file");
@@ -39,7 +56,7 @@ async fn main() {
     let file_appender = RollingFileAppender::builder()
         .rotation(Rotation::HOURLY)
         .max_log_files(keep_log_day * 24)
-        .build("./volume/logs/pacs-rolling")
+        .build("./volume/logs/rolling")
         .expect("Error create LogAppender");
     let (file_non_blocking, _guard) = tracing_appender::non_blocking(file_appender);
     let timer = OffsetTime::new(UtcOffset::from_hms(7, 0, 0).unwrap_or(UtcOffset::UTC), Rfc3339);
@@ -82,13 +99,10 @@ async fn serve_http(port: u16, app: Router) {
 }
 
 /// create logs folder and parse config
-fn get_config() -> Config {
-    let config_path = "./volume/config/debug.toml";
-    let cfg = config::Config::builder()
-        .add_source(config::File::with_name(config_path))
-        .build()
-        .expect("Error create config from file");
-    println!("Loading config from {}", config_path);
+pub fn get_config(mode: &str) -> Config {
+    let config_path = ["./volume/config/", mode, ".toml"].concat();
+    let cfg = config::Config::builder().add_source(config::File::with_name(&config_path)).build().expect("Error create config from file");
+    println!("Loading config from {}", &config_path);
 
     cfg
 }

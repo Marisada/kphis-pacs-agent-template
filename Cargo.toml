@@ -11,6 +11,7 @@ keywords = []
 
 [dependencies]
 axum = { version = "0.8", features = [ "macros" ] }
+clap = { version = "4", features = [ "derive" ] }
 config = "0.15"
 http-body-util = "0.1"
 serde = "=1"

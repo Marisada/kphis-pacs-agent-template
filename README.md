@@ -51,6 +51,7 @@ docker network create --subnet=172.18.0.0/24 paperless-net
 - pacs-agent: `172.18.0.4`
     ```sh
     docker run -d --name kphis-pacs-agent -p 8888:8888 --restart=always \
+        --log-driver local --log-opt mode=non-blocking --log-opt max-buffer-size=4m \
         --network=paperless-net --ip 172.18.0.4 \
         -v kphis/volume:/volume \
         --init kphis-pacs-agent

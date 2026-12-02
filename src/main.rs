@@ -77,6 +77,7 @@ async fn main() {
                 .with_timer(timer)
                 .with_ansi(true)
                 .with_target(true)
+                .with_line_number(true)
                 .with_filter(EnvFilter::new(log_console)),
         );
     tracing::subscriber::set_global_default(subscriber).expect("Unable to set a global subscriber");
@@ -95,11 +96,11 @@ async fn serve_http(port: u16, app: Router) {
         "HTTP server started listening on {}, please Ctrl-c to terminate server.",
         listener.local_addr().expect("Panic local_addr()"),
     );
-    axum::serve(listener, app).await.expect("Panic serve()");
+    axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).await.expect("Panic serve()");
 }
 
 /// create logs folder and parse config
-pub fn get_config(mode: &str) -> Config {
+fn get_config(mode: &str) -> Config {
     let config_path = ["./volume/config/", mode, ".toml"].concat();
     let cfg = config::Config::builder().add_source(config::File::with_name(&config_path)).build().expect("Error create config from file");
     println!("Loading config from {}", &config_path);

@@ -3,16 +3,24 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde_derive::Serialize;
+use std::sync::Arc;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub enum AppError {
     BadRequest,
-    HttpError(http::Error),
+    HttpError(Arc<http::Error>),
 }
 
 impl AppError {
     pub fn bad_request() -> Self {
         Self::BadRequest
+    }
+
+    pub fn string_inline(&self) -> String {
+        match self {
+            Self::BadRequest => String::from("Bad Request"),
+            Self::HttpError(e) => ["HTTP Error : ", &e.to_string()].concat(),
+        }
     }
 }
 
@@ -32,7 +40,8 @@ impl IntoResponse for AppError {
             ),
         };
 
-        let response = (status, AppJson(ErrorResponse { message })).into_response();
+        let mut response = (status, AppJson(ErrorResponse { message })).into_response();
+        response.extensions_mut().insert(self);
 
         response
     }
@@ -40,7 +49,7 @@ impl IntoResponse for AppError {
 
 impl From<http::Error> for AppError {
     fn from(http_error: http::Error) -> Self {
-        Self::HttpError(http_error)
+        Self::HttpError(Arc::new(http_error))
     }
 }
 
